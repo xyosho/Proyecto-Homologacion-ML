@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ingreso de aspirantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Identidad Unicervantes: siempre clara, blanco de base y rojo como color principal; vino y dorado del logo
+   para títulos y detalles; letra Open Sans (la del sitio oficial). Disposición: formulario por secciones a la izquierda, ficha y predicción
+   a la derecha, lista de aspirantes abajo. */
+:root {
+  --vino: #791734; --rojo: #B5121B; --dorado: #B2A46B; --dorado-claro: #F3E3B5;
+  --fondo: #FFFFFF; --superficie: #FFFFFF; --fondo-seccion: #F7F3F3; --rosado: #FBECEC; --borde: #EBDADA;
+  --tinta: #1A1A1A; --texto: #4A4A4A; --suave: #6A6A6A; --sobre-vino: #FFFFFF;
+  --exito: #1E7A3C; --exito-fondo: #E8F4EC; --alerta: #8A6D1E; --alerta-fondo: #FBF4DF;
+  --error: #B5121B; --error-fondo: #FBECEC; --sombra: 0 12px 32px rgba(121, 23, 52, .08);
+  --letra: 'Open Sans', 'Segoe UI', Arial, sans-serif; --fondo-logo: transparent;
+  color-scheme: light;
+  --radio: 14px; --radio-chico: 10px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--letra); font-size: 16px; line-height: 1.45; }
+.envoltura { max-width: 1240px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Encabezado */
+.encabezado { background: var(--superficie); border-bottom: 4px solid var(--rojo); }
+.encabezado .envoltura { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.marca img { height: 54px; width: auto; background: var(--fondo-logo); border-radius: 10px; padding: 4px 8px; }
+.marca h1 { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--vino); letter-spacing: -.01em; }
+.marca p { margin: 2px 0 0; color: var(--suave); font-size: .92rem; }
+.estado { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borde); background: var(--fondo-seccion); color: var(--texto); }
+.estado::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--suave); }
+.estado[data-ok="si"] { color: var(--exito); background: var(--exito-fondo); border-color: transparent; }
+.estado[data-ok="si"]::before { background: var(--exito); }
+.estado[data-ok="no"] { color: var(--error); background: var(--error-fondo); border-color: transparent; }
+.estado[data-ok="no"]::before { background: var(--error); }
+.aviso-prototipo { background: var(--rosado); color: var(--tinta); font-size: .9rem; border-bottom: 1px solid var(--borde); }
+.aviso-prototipo .envoltura { padding-block: 9px; }
+
+/* Distribución */
+main.envoltura { padding-block: 28px 56px; display: grid; gap: 28px; }
+body { background: var(--fondo); }
+.columnas { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 920px) { .columnas { grid-template-columns: 1fr; } }
+
+/* Formulario */
+form { display: grid; gap: 20px; }
+fieldset { margin: 0; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); border-top: 4px solid var(--rojo); padding: 22px 24px 24px; display: grid; gap: 16px; box-shadow: var(--sombra); min-width: 0; }
+legend { padding: 0 8px; margin-left: -8px; font-weight: 800; color: var(--vino); font-size: 1.08rem; }
+legend small { font-weight: 600; color: var(--suave); font-size: .82rem; margin-left: 6px; }
+.fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 16px; }
+.campo { display: grid; gap: 6px; min-width: 0; }
+label, .etiqueta { font-weight: 600; font-size: .92rem; color: var(--tinta); }
+.ayuda { font-size: .82rem; color: var(--suave); }
+input[type="text"], input[type="number"], select {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--tinta); background: var(--superficie);
+  border: 1.5px solid var(--borde); border-radius: var(--radio-chico); padding: 11px 13px; min-height: 46px;
+}
+input:focus-visible, select:focus-visible, button:focus-visible, .beca input:focus-visible + .beca-cuerpo { outline: 3px solid var(--dorado); outline-offset: 2px; border-color: var(--vino); }
+.campo[data-error] input, .campo[data-error] select { border-color: var(--error); }
+.campo .mensaje-error { display: none; color: var(--error); font-size: .82rem; font-weight: 600; }
+.campo[data-error] .mensaje-error { display: block; }
+.obligatorio { color: var(--rojo); }
+
+/* Becas */
+.becas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.beca { position: relative; display: block; cursor: pointer; }
+.beca input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.beca-cuerpo { display: grid; gap: 6px; height: 100%; border: 1.5px solid var(--borde); border-radius: var(--radio); padding: 16px 16px 16px 52px; background: var(--fondo-seccion); transition: border-color .15s, background .15s; }
+.beca-cuerpo::before { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--borde); background: var(--superficie); }
+.beca input:checked + .beca-cuerpo { border-color: var(--rojo); background: var(--rosado); }
+.beca input:checked + .beca-cuerpo::before { background: var(--rojo); border-color: var(--rojo); box-shadow: inset 0 0 0 4px var(--superficie); }
+.beca input:disabled + .beca-cuerpo { opacity: .6; cursor: not-allowed; }
+.beca-nombre { font-weight: 800; color: var(--tinta); }
+.beca-detalle { font-size: .86rem; color: var(--texto); }
+.beca-estado { font-size: .82rem; font-weight: 700; }
+.beca-estado[data-tono="ok"] { color: var(--exito); }
+.beca-estado[data-tono="no"] { color: var(--suave); }
+
+/* Botones */
+.acciones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+button { font: inherit; font-weight: 700; border-radius: 999px; padding: 12px 22px; min-height: 46px; cursor: pointer; border: 1.5px solid transparent; }
+.primario { background: var(--rojo); color: var(--sobre-vino); }
+.primario:hover { background: var(--vino); }
+.secundario { background: var(--superficie); color: var(--rojo); border-color: var(--rojo); }
+.secundario:hover { background: var(--rosado); }
+.discreto { background: transparent; color: var(--texto); border-color: var(--borde); padding: 8px 14px; min-height: 38px; font-size: .88rem; }
+.discreto:hover { border-color: var(--vino); color: var(--vino); }
+button:disabled { opacity: .55; cursor: wait; }
+
+/* Panel lateral */
+aside { position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); display: grid; gap: 20px; }
+@media (max-width: 920px) { aside { position: static; } }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px 24px; box-shadow: var(--sombra); display: grid; gap: 14px; min-width: 0; }
+.tarjeta h2 { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--vino); }
+.eyebrow { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--rojo); margin: 0; }
+.resumen { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: .94rem; }
+.resumen dt { color: var(--suave); }
+.resumen dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.precio { display: grid; gap: 2px; padding: 16px 18px; border-radius: var(--radio-chico); background: var(--rojo); color: var(--sobre-vino); }
+.precio span { font-size: .84rem; opacity: .9; }
+.precio strong { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.vacio { color: var(--suave); font-size: .94rem; margin: 0; }
+
+/* Resultado */
+.prob { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.prob strong { font-size: 3.4rem; line-height: 1; font-weight: 800; color: var(--vino); font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: .86rem; padding: 6px 12px; border-radius: 999px; }
+.chip[data-tono="si"] { background: var(--exito-fondo); color: var(--exito); }
+.chip[data-tono="no"] { background: var(--error-fondo); color: var(--error); }
+.chip[data-tono="ALTA"] { background: var(--exito-fondo); color: var(--exito); }
+.chip[data-tono="MEDIA"] { background: var(--alerta-fondo); color: var(--alerta); }
+.chip[data-tono="BAJA"] { background: var(--error-fondo); color: var(--error); }
+.barra { position: relative; height: 14px; border-radius: 999px; background: linear-gradient(90deg, var(--error-fondo) 0 35%, var(--alerta-fondo) 35% 60%, var(--exito-fondo) 60% 100%); border: 1px solid var(--borde); }
+.barra i { position: absolute; top: -5px; width: 4px; height: 22px; border-radius: 2px; background: var(--vino); transform: translateX(-2px); }
+.escala { display: flex; justify-content: space-between; font-size: .76rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.lista { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem; color: var(--texto); }
+.nota { font-size: .82rem; color: var(--suave); margin: 0; }
+.avisos { display: grid; gap: 8px; }
+.avisos p { margin: 0; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--alerta-fondo); color: var(--alerta); font-size: .86rem; font-weight: 600; }
+.error-general { margin: 0; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--error-fondo); color: var(--error); font-weight: 600; font-size: .9rem; }
+
+/* Lista de aspirantes */
+.lista-aspirantes { display: grid; gap: 14px; }
+.cabeza-lista { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cabeza-lista h2 { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--vino); }
+.tabla-contenedor { overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra); }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 880px; }
+th { text-align: left; background: var(--rojo); color: var(--sobre-vino); font-weight: 700; padding: 11px 12px; white-space: nowrap; }
+td { padding: 10px 12px; border-top: 1px solid var(--borde); vertical-align: middle; font-variant-numeric: tabular-nums; }
+tr[data-activo="si"] td { background: var(--rosado); }
+td.acciones-fila { white-space: nowrap; display: flex; gap: 6px; }
+.confirmar { display: inline-flex; gap: 8px; align-items: center; font-size: .88rem; color: var(--texto); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="encabezado">
+  <div class="envoltura">
+    <div class="marca">
+      <img src="logo_unicervantes.png" alt="Unicervantes, Fundación Universitaria">
+      <div>
+        <h1>Ingreso de aspirantes</h1>
+        <p>Ingeniería en Analítica de Datos e Ingeniería en Sistemas de Software e IA</p>
+      </div>
+    </div>
+    <span class="estado" id="estado-modelo" data-ok="">Buscando el modelo…</span>
+  </div>
+</header>
+<div class="aviso-prototipo"><div class="envoltura"><strong>Prototipo académico</strong> del proyecto de homologación (Data Mining y Machine Learning): no es un formulario oficial de la Universidad. El modelo se entrenó con datos sintéticos y su resultado es una estimación de apoyo, no una decisión de admisión.</div></div>
+
+<main class="envoltura">
+  <div class="columnas">
+    <form id="formulario" novalidate>
+      <fieldset>
+        <legend>1. Aspirante</legend>
+        <div class="campo" id="c-nombre">
+          <label for="nombre">Nombre completo <span class="obligatorio">*</span></label>
+          <input type="text" id="nombre" autocomplete="name" maxlength="120" placeholder="Nombre y apellidos">
+          <span class="mensaje-error">Escriba el nombre del aspirante.</span>
+        </div>
+        <div class="fila">
+          <div class="campo">
+            <label for="programa">Programa de interés <span class="obligatorio">*</span></label>
+            <select id="programa">
+              <option value="AD">Ingeniería en Analítica de Datos</option>
+              <option value="SSIA">Ingeniería en Sistemas de Software e IA</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="periodo">Periodo de ingreso</label>
+            <select id="periodo"><option value="2027-1">2027-1</option><option value="2027-2">2027-2</option></select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Saber 11 y becas</legend>
+        <div class="fila">
+          <div class="campo" id="c-icfes">
+            <label for="icfes">Puntaje global Saber 11 (ICFES) <span class="obligatorio">*</span></label>
+            <input type="number" id="icfes" inputmode="numeric" min="0" max="500" step="1" placeholder="0 a 500">
+            <span class="ayuda" id="banda-icfes">Bajo &lt; 250 · Medio 250–309 · Alto 310–349 · Superior ≥ 350</span>
+            <span class="mensaje-error">Escriba un puntaje entre 0 y 500.</span>
+          </div>
+          <div class="campo" id="c-estrato">
+            <label for="estrato">Estrato <span class="obligatorio">*</span></label>
+            <select id="estrato">
+              <option value="">Seleccione</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+            </select>
+            <span class="ayuda">Lo usa el modelo para estimar la capacidad de pago.</span>
+            <span class="mensaje-error">Seleccione el estrato.</span>
+          </div>
+          <div class="campo" id="c-promedio">
+            <label for="promedio">Promedio de notas del colegio <small class="ayuda">(opcional)</small></label>
+            <input type="number" id="promedio" inputmode="decimal" min="1" max="5" step="0.01" placeholder="1,0 a 5,0">
+            <span class="ayuda">Promedio acumulado de 10.º y 11.º. Si se deja vacío, el modelo usa 4,0.</span>
+            <span class="mensaje-error">El promedio va de 1,0 a 5,0.</span>
+          </div>
+        </div>
+        <div class="campo">
+          <span class="etiqueta">Becas a las que aplica</span>
+          <div class="becas">
+            <label class="beca">
+              <input type="checkbox" id="beca-mivocacion" checked>
+              <span class="beca-cuerpo">
+                <span class="beca-nombre">Beca Cervantes #MiVocación</span>
+                <span class="beca-detalle">30% el 1er semestre y 20% desde el 2º. Requiere la entrevista vocacional con puntaje de 3 o más.</span>
+                <span class="beca-estado" id="estado-mivocacion" data-tono="ok">Disponible para todos los aspirantes</span>
+              </span>
+            </label>
+            <label class="beca">
+              <input type="checkbox" id="beca-saber11" disabled>
+              <span class="beca-cuerpo">
+                <span class="beca-nombre">Beca Saber 11</span>
+                <span class="beca-detalle">35% el 1er semestre y 30% desde el 2º. Requiere un puntaje global de 310 o más.</span>
+                <span class="beca-estado" id="estado-saber11" data-tono="no">Escriba el puntaje ICFES</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="campo" id="c-vocacional">
+          <span class="etiqueta">Rúbrica de la entrevista vocacional (1 = muy débil · 3 = aceptable · 5 = sobresaliente)</span>
+          <div class="fila">
+            <div class="campo"><label for="rub-programa">Interés por el programa</label><select id="rub-programa" data-rubrica><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+            <div class="campo"><label for="rub-vida">Historia de vida</label><select id="rub-vida" data-rubrica><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+            <div class="campo"><label for="rub-universidad">Interés por la universidad</label><select id="rub-universidad" data-rubrica><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+            <div class="campo"><label for="rub-social">Conciencia social</label><select id="rub-social" data-rubrica><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+            <div class="campo"><label for="rub-expresion">Expresión y argumentación</label><select id="rub-expresion" data-rubrica><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+          </div>
+          <span class="ayuda" id="rubrica-resumen"></span>
+          <span class="ayuda">Si aún no la presenta, deje todo en 3. El puntaje de Mi Vocación es el promedio redondeado (exige 3 o más). La salud mental no se registra aquí (dato sensible, Ley 1581).</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Residencia</legend>
+        <div class="campo" id="c-direccion">
+          <label for="direccion">Dirección de residencia <span class="obligatorio">*</span></label>
+          <input type="text" id="direccion" autocomplete="street-address" maxlength="120" placeholder="Ej.: Calle 26 # 57-41">
+          <span class="ayuda">En Bogotá se ubica con el servicio abierto de Catastro para medir la distancia por vías al campus.</span>
+          <span class="mensaje-error">Escriba la dirección.</span>
+        </div>
+        <div class="campo" id="c-ubicacion">
+          <label for="ubicacion">Localidad o municipio <span class="obligatorio">*</span></label>
+          <select id="ubicacion"><option value="">Seleccione</option></select>
+          <span class="mensaje-error">Seleccione la localidad o el municipio.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Colegio <small>opcional</small></legend>
+        <div class="fila">
+          <div class="campo">
+            <label for="colegio">Nombre del colegio</label>
+            <input type="text" id="colegio" maxlength="120" placeholder="Nombre del colegio">
+          </div>
+          <div class="campo">
+            <label for="tipo-colegio">Tipo de colegio</label>
+            <select id="tipo-colegio">
+              <option value="">Sin dato (el modelo usa público)</option>
+              <option value="PUBLICO">Público</option><option value="PRIVADO">Privado</option><option value="TECNICO">Técnico</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="acciones">
+        <button type="submit" class="primario" id="registrar">Registrar aspirante</button>
+        <button type="reset" class="secundario">Limpiar formulario</button>
+      </div>
+    </form>
+
+    <aside>
+      <section class="tarjeta" aria-live="polite">
+        <p class="eyebrow">Mientras escribe</p>
+        <h2>Beca y precio del 1er semestre</h2>
+        <dl class="resumen">
+          <dt>Banda ICFES</dt><dd id="r-banda">—</dd>
+          <dt>Beca que se aplica</dt><dd id="r-beca">—</dd>
+          <dt>Tarifa del semestre</dt><dd id="r-tarifa">—</dd>
+          <dt>Descuento del 1er semestre</dt><dd id="r-descuento">—</dd>
+          <dt>Desde el 2º semestre</dt><dd id="r-descuento-sig">—</dd>
+        </dl>
+        <div class="precio"><span>Precio neto del 1er semestre</span><strong id="r-neto">—</strong></div>
+        <p class="nota" id="r-nota">Si cumple las dos becas, se aplica la de mayor porcentaje en la carrera.</p>
+      </section>
+
+      <section class="tarjeta" id="ficha" aria-live="polite">
+        <p class="eyebrow">Aspirante seleccionado</p>
+        <h2 id="f-nombre">Ninguno todavía</h2>
+        <p class="vacio" id="f-vacio">Registre un aspirante con el formulario; aquí aparece su ficha y el botón para predecir su matrícula con el modelo.</p>
+        <dl class="resumen" id="f-datos" hidden></dl>
+        <div class="acciones" id="f-acciones" hidden>
+          <button type="button" class="primario" id="predecir">Predecir matrícula</button>
+        </div>
+        <p class="error-general" id="f-error" hidden></p>
+        <div id="resultado" hidden>
+          <div class="prob"><strong id="p-prob">—</strong><span class="chip" id="p-veredicto"></span><span class="chip" id="p-propension"></span></div>
+          <div class="barra"><i id="p-marca"></i></div>
+          <div class="escala"><span>0%</span><span>Baja &lt; 35%</span><span>Alta ≥ 60%</span><span>100%</span></div>
+          <p class="nota" id="p-beca"></p>
+          <div>
+            <p class="etiqueta">Por qué</p>
+            <ul class="lista" id="p-razones"></ul>
+          </div>
+          <dl class="resumen" id="p-detalle"></dl>
+          <p class="nota" id="p-recomendacion"></p>
+          <div class="avisos" id="p-avisos"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="lista-aspirantes">
+    <div class="cabeza-lista">
+      <h2>Aspirantes registrados <span class="ayuda" id="conteo"></span></h2>
+      <div class="acciones">
+        <button type="button" class="discreto" id="copiar-csv">Copiar CSV</button>
+        <button type="button" class="discreto" id="descargar-csv">Descargar CSV</button>
+        <span id="zona-vaciar"><button type="button" class="discreto" id="vaciar">Vaciar lista</button></span>
+      </div>
+    </div>
+    <p class="vacio" id="lista-vacia">Todavía no hay aspirantes. La lista se guarda solo en este navegador.</p>
+    <div class="tabla-contenedor" id="tabla-contenedor" hidden>
+      <table>
+        <thead><tr><th>Nombre</th><th>Programa</th><th>ICFES</th><th>Estrato</th><th>Ubicación</th><th>Beca</th><th>Precio neto 1er sem.</th><th>Prob. matrícula</th><th>¿Se matricularía?</th><th></th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  // Respaldo si la página se abre sin el servidor: las mismas reglas de config/reglas_negocio.yaml
+  const RESPALDO = {
+    tarifas: { AD: { "2027": 4914000 }, SSIA: { "2027": 4950000 } },
+    becas: { SABER_11: { nombre: "Beca Saber 11", umbral_icfes: 310, pct_primer: 0.35, pct_siguientes: 0.30 },
+             MI_VOCACION: { nombre: "Beca Cervantes #MiVocación", puntaje_minimo: 3, pct_primer: 0.30, pct_siguientes: 0.20 } },
+    ubicaciones: { "Bogotá (localidades)": ["Usaquén", "Chapinero", "Santa Fe", "San Cristóbal", "Usme", "Tunjuelito", "Bosa",
+      "Kennedy", "Fontibón", "Engativá", "Suba", "Barrios Unidos", "Teusaquillo", "Los Mártires", "Antonio Nariño",
+      "Puente Aranda", "La Candelaria", "Rafael Uribe Uribe", "Ciudad Bolívar"],
+      "Sabana Centro (municipios)": ["Chía", "Cajicá", "Cota", "Zipaquirá", "Sopó", "Tocancipá", "Tenjo", "Tabio", "Cogua",
+      "Gachancipá", "Nemocón"] },
+    umbral_clasificacion: 0.5, segmentos_propension: { ALTA: 0.60, BAJA: 0.35 },
+  };
+  const CLAVE = "unicervantes-ingreso-aspirantes";
+  const $ = (id) => document.getElementById(id);
+  const cop = (v) => "$" + Math.round(v).toLocaleString("es-CO");
+  const pct = (v, d = 0) => (v * 100).toFixed(d).replace(".", ",") + "%";
+  const NOMBRE_BECA = { SABER_11: "Saber 11", MI_VOCACION: "Mi Vocación", NINGUNA: "Sin beca" };
+  const TIPO = { PUBLICO: "Público", PRIVADO: "Privado", TECNICO: "Técnico" };
+  let reglas = RESPALDO, conectado = false, aspirantes = [], activo = null, saber11Tocado = false;
+
+  function leerLista() { try { return JSON.parse(localStorage.getItem(CLAVE) || "[]"); } catch { return []; } }
+  function guardarLista() { try { localStorage.setItem(CLAVE, JSON.stringify(aspirantes)); } catch { /* sin almacenamiento */ } }
+
+  function llenarUbicaciones() {
+    const sel = $("ubicacion");
+    sel.querySelectorAll("optgroup").forEach((g) => g.remove());
+    for (const [grupo, nombres] of Object.entries(reglas.ubicaciones)) {
+      const og = document.createElement("optgroup"); og.label = grupo;
+      nombres.forEach((n) => { const o = document.createElement("option"); o.value = n; o.textContent = n; og.appendChild(o); });
+      sel.appendChild(og);
+    }
+  }
+
+  async function conectar() {
+    const estado = $("estado-modelo");
+    try {
+      const r = await fetch("/api/opciones", { cache: "no-store" });
+      if (!r.ok) throw new Error();
+      reglas = await r.json(); conectado = true;
+      estado.dataset.ok = "si"; estado.textContent = "Modelo conectado";
+    } catch {
+      conectado = false; estado.dataset.ok = "no";
+      estado.textContent = "Modelo sin conectar";
+      estado.title = "Inicie el servidor: python sprints/sprint_6_integracion/formulario_ingreso/servidor.py";
+    }
+    llenarUbicaciones(); actualizarResumen();
+  }
+
+  // ---------------------------------------------------------------- reglas de beca y precio (en vivo)
+  function banda(icfes) {
+    if (icfes === null) return "—";
+    return icfes < 250 ? "Bajo" : icfes < 310 ? "Medio" : icfes < 350 ? "Alto" : "Superior";
+  }
+  function numero(id) { const v = $(id).value.trim().replace(",", "."); return v === "" ? null : Number(v); }
+  // Rúbrica de la entrevista: 5 calificaciones de 1 a 5; puntaje = promedio redondeado; índice = 25 × (promedio − 1)
+  const rubrica = () => [...document.querySelectorAll("[data-rubrica]")].map((s) => Number(s.value));
+  const promedioRubrica = (cal) => cal.reduce((s, x) => s + x, 0) / cal.length;
+  const puntajeVocacional = () => Math.floor(promedioRubrica(rubrica()) + 0.5);
+
+  function becaAplicada(icfes, saber11, miVoc, vocacional) {
+    const b = reglas.becas, cand = [];
+    if (saber11 && icfes !== null && icfes >= b.SABER_11.umbral_icfes) cand.push("SABER_11");
+    if (miVoc && vocacional >= b.MI_VOCACION.puntaje_minimo) cand.push("MI_VOCACION");
+    if (!cand.length) return "NINGUNA";
+    return cand.sort((x, y) => (b[y].pct_siguientes - b[x].pct_siguientes))[0];
+  }
+  function tarifa(programa, periodo) { return (reglas.tarifas[programa] || {})[periodo.slice(0, 4)] || 0; }
+  // Descuento del 1er semestre: el de la beca (Saber 11 35%, Mi Vocación 30%); el pronto pago no es un descuento
+  function descuentoBeca(beca) { return beca === "NINGUNA" ? 0 : reglas.becas[beca].pct_primer; }
+
+  function actualizarBecas() {
+    const icfes = numero("icfes"), umbral = reglas.becas.SABER_11.umbral_icfes;
+    const cb = $("beca-saber11"), est = $("estado-saber11");
+    const cumple = icfes !== null && icfes >= umbral && icfes <= 500;
+    cb.disabled = !cumple;
+    if (!cumple) { cb.checked = false; saber11Tocado = false; }
+    else if (!saber11Tocado) cb.checked = true;
+    if (icfes === null) { est.textContent = "Escriba el puntaje ICFES"; est.dataset.tono = "no"; }
+    else if (cumple) { est.textContent = "Cumple: puntaje de " + umbral + " o más"; est.dataset.tono = "ok"; }
+    else { est.textContent = "No cumple: le faltan " + Math.max(0, umbral - icfes) + " puntos"; est.dataset.tono = "no"; }
+    const mv = $("beca-mivocacion").checked;
+    $("c-vocacional").hidden = !mv;
+    const voc = puntajeVocacional();
+    $("rubrica-resumen").textContent = "Índice vocacional " + Math.round(25 * (promedioRubrica(rubrica()) - 1)) + " de 100 · puntaje " + voc;
+    $("estado-mivocacion").textContent = !mv ? "No solicitada" : voc >= reglas.becas.MI_VOCACION.puntaje_minimo
+      ? "Disponible para todos los aspirantes" : "Con puntaje " + voc + " no recibe la beca";
+    $("estado-mivocacion").dataset.tono = mv && voc >= reglas.becas.MI_VOCACION.puntaje_minimo ? "ok" : "no";
+  }
+
+  function actualizarResumen() {
+    actualizarBecas();
+    const icfes = numero("icfes"), prog = $("programa").value, per = $("periodo").value;
+    const beca = becaAplicada(icfes, $("beca-saber11").checked, $("beca-mivocacion").checked, puntajeVocacional());
+    const bruto = tarifa(prog, per), desc = descuentoBeca(beca);
+    $("r-banda").textContent = banda(icfes);
+    $("r-beca").textContent = NOMBRE_BECA[beca];
+    $("r-tarifa").textContent = bruto ? cop(bruto) : "—";
+    $("r-descuento").textContent = pct(desc);
+    $("r-descuento-sig").textContent = pct(beca === "NINGUNA" ? 0 : reglas.becas[beca].pct_siguientes);
+    $("r-neto").textContent = bruto ? cop(bruto * (1 - desc)) : "—";
+    $("r-nota").textContent = beca === "SABER_11" && $("beca-mivocacion").checked
+      ? "Cumple las dos becas: se aplica Saber 11 (35% el 1er semestre y 30% desde el 2º), que da más que Mi Vocación (30% y 20%)."
+      : beca === "MI_VOCACION" ? "Mi Vocación: 30% el 1er semestre y 20% desde el 2º; se conserva con promedio de 4,0 o más."
+      : beca === "SABER_11" ? "Saber 11: 35% el 1er semestre y 30% desde el 2º, que se conserva con promedio de 4,0 o más."
+      : "Sin beca: paga la tarifa plena del semestre.";
+  }
+
+  // ---------------------------------------------------------------- registro
+  function marcarError(id, hay) { const c = $(id); if (hay) c.dataset.error = ""; else delete c.dataset.error; return hay; }
+  function validar() {
+    const icfes = numero("icfes"), prom = numero("promedio");
+    const errores = [
+      marcarError("c-nombre", $("nombre").value.trim() === ""),
+      marcarError("c-icfes", icfes === null || !Number.isInteger(icfes) || icfes < 0 || icfes > 500),
+      marcarError("c-estrato", $("estrato").value === ""),
+      marcarError("c-promedio", prom !== null && (Number.isNaN(prom) || prom < 1 || prom > 5)),
+      marcarError("c-direccion", $("direccion").value.trim() === ""),
+      marcarError("c-ubicacion", $("ubicacion").value === ""),
+    ];
+    return !errores.some(Boolean);
+  }
+
+  function registrar(ev) {
+    ev.preventDefault();
+    if (!validar()) { const e = document.querySelector("[data-error] input, [data-error] select"); if (e) e.focus(); return; }
+    const icfes = numero("icfes"), prog = $("programa").value, per = $("periodo").value;
+    const miVoc = $("beca-mivocacion").checked, s11 = $("beca-saber11").checked, voc = puntajeVocacional();
+    const beca = becaAplicada(icfes, s11, miVoc, voc), bruto = tarifa(prog, per);
+    const a = {
+      id: Date.now().toString(36), fecha: new Date().toISOString().slice(0, 16).replace("T", " "),
+      nombre: $("nombre").value.trim(), programa: prog, periodo: per, icfes, estrato: Number($("estrato").value),
+      promedio_colegio: numero("promedio"), direccion: $("direccion").value.trim(), ubicacion: $("ubicacion").value,
+      colegio: $("colegio").value.trim(), tipo_colegio: $("tipo-colegio").value,
+      mi_vocacion: miVoc, saber11: s11, puntaje_vocacional: miVoc ? voc : null, rubrica_entrevista: miVoc ? rubrica() : null,
+      beca, precio_neto: bruto * (1 - descuentoBeca(beca)), prediccion: null,
+    };
+    aspirantes.unshift(a); guardarLista(); seleccionar(a.id);
+    $("formulario").reset(); saber11Tocado = false; setTimeout(actualizarResumen, 0);
+    $("predecir").focus();
+  }
+
+  // ---------------------------------------------------------------- ficha y predicción
+  function seleccionar(id) {
+    activo = id; const a = aspirantes.find((x) => x.id === id);
+    $("f-vacio").hidden = !!a; $("f-datos").hidden = !a; $("f-acciones").hidden = !a; $("f-error").hidden = true;
+    $("f-nombre").textContent = a ? a.nombre : "Ninguno todavía";
+    if (a) {
+      const filas = [["Programa", a.programa], ["ICFES", a.icfes + " (" + banda(a.icfes) + ")"], ["Estrato", a.estrato],
+        ["Residencia", a.direccion + " · " + a.ubicacion], ["Colegio", [a.colegio, TIPO[a.tipo_colegio]].filter(Boolean).join(" · ") || "Sin dato"],
+        ["Promedio del colegio", a.promedio_colegio === null ? "Sin dato" : String(a.promedio_colegio).replace(".", ",")],
+        ["Beca", NOMBRE_BECA[a.beca]], ["Precio neto 1er semestre", cop(a.precio_neto)]];
+      $("f-datos").innerHTML = "";
+      filas.forEach(([k, v]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; $("f-datos").append(dt, dd); });
+    }
+    mostrarResultado(a && a.prediccion); pintarLista();
+  }
+
+  function mostrarResultado(p) {
+    $("resultado").hidden = !p;
+    if (!p) return;
+    const s = reglas.segmentos_propension;
+    $("p-prob").textContent = pct(p.probabilidad_matricula);
+    $("p-veredicto").textContent = p.se_matricularia ? "Se matricularía" : "No se matricularía";
+    $("p-veredicto").dataset.tono = p.se_matricularia ? "si" : "no";
+    $("p-propension").textContent = "Propensión " + p.segmento_propension;
+    $("p-propension").dataset.tono = p.segmento_propension;
+    $("p-marca").style.left = Math.min(100, Math.max(0, p.probabilidad_matricula * 100)) + "%";
+    $("p-beca").textContent = p.probabilidad_sin_beca === null ? "Sin beca: la probabilidad no incluye descuento."
+      : "Sin la beca sería " + pct(p.probabilidad_sin_beca) + " (" + ((p.probabilidad_matricula - p.probabilidad_sin_beca) * 100 >= 0 ? "+" : "")
+        + ((p.probabilidad_matricula - p.probabilidad_sin_beca) * 100).toFixed(0) + " puntos con la beca).";
+    $("p-razones").innerHTML = "";
+    p.razones_matricula.forEach((t) => { const li = document.createElement("li"); li.textContent = t; $("p-razones").appendChild(li); });
+    const det = [["Distancia por vías", p.distancia_vial_km.toFixed(1).replace(".", ",") + " km desde " + p.origen_distancia],
+      ["Segmento de mercado", p.segmento_mercado],
+      ["Índice vocacional de la entrevista", p.indice_vocacional === null ? "Sin entrevista" : p.indice_vocacional.toFixed(0) + " de 100"]];
+    $("p-detalle").innerHTML = "";
+    det.forEach(([k, v]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; $("p-detalle").append(dt, dd); });
+    $("p-recomendacion").textContent = "Recomendación: " + p.recomendacion
+      + " · Umbral para decir «se matricularía»: " + pct(p.umbral) + " · bandas: baja < " + pct(s.BAJA) + ", alta ≥ " + pct(s.ALTA) + ".";
+    $("p-avisos").innerHTML = "";
+    (p.avisos || []).forEach((t) => { const q = document.createElement("p"); q.textContent = t; $("p-avisos").appendChild(q); });
+  }
+
+  async function predecir(id) {
+    const a = aspirantes.find((x) => x.id === (id || activo)); if (!a) return;
+    if (a.id !== activo) seleccionar(a.id);
+    const boton = $("predecir"), err = $("f-error");
+    err.hidden = true;
+    if (!conectado) await conectar();
+    if (!conectado) { err.textContent = "El modelo no está conectado. Inicie el servidor con: python sprints/sprint_6_integracion/formulario_ingreso/servidor.py y abra la dirección que muestra."; err.hidden = false; return; }
+    boton.disabled = true; boton.textContent = "Calculando…";
+    try {
+      const cuerpo = { icfes: a.icfes, estrato: a.estrato, programa: a.programa, periodo: a.periodo, ubicacion: a.ubicacion,
+        direccion: a.direccion, promedio_colegio: a.promedio_colegio, tipo_colegio: a.tipo_colegio,
+        mi_vocacion: a.mi_vocacion, saber11: a.saber11, puntaje_vocacional: a.puntaje_vocacional || 3,
+        rubrica_entrevista: a.rubrica_entrevista || null };   // el nombre no se envía
+      const r = await fetch("/api/predecir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+      const datos = await r.json();
+      if (!r.ok) throw new Error(datos.error || "No se pudo predecir.");
+      a.prediccion = datos; a.beca = datos.beca_que_aplica; a.precio_neto = datos.valor_neto_primer_semestre;
+      guardarLista(); seleccionar(a.id);
+    } catch (e) {
+      err.textContent = e.message === "Failed to fetch" ? "Se perdió la conexión con el servidor del modelo." : e.message; err.hidden = false;
+    } finally { boton.disabled = false; boton.textContent = "Predecir matrícula"; }
+  }
+
+  // ---------------------------------------------------------------- lista
+  function pintarLista() {
+    const tb = $("filas"); tb.innerHTML = "";
+    $("lista-vacia").hidden = aspirantes.length > 0; $("tabla-contenedor").hidden = aspirantes.length === 0;
+    $("conteo").textContent = aspirantes.length ? "(" + aspirantes.length + ")" : "";
+    aspirantes.forEach((a) => {
+      const tr = document.createElement("tr"); tr.dataset.activo = a.id === activo ? "si" : "no";
+      const p = a.prediccion;
+      [a.nombre, a.programa, a.icfes, a.estrato, a.ubicacion, NOMBRE_BECA[a.beca], cop(a.precio_neto),
+       p ? pct(p.probabilidad_matricula) + " · " + p.segmento_propension : "Sin predecir",
+       p ? (p.se_matricularia ? "Sí" : "No") : "—"].forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+      const td = document.createElement("td"); td.className = "acciones-fila";
+      const ver = document.createElement("button"); ver.type = "button"; ver.className = "discreto"; ver.textContent = "Ver";
+      ver.addEventListener("click", () => seleccionar(a.id));
+      const pr = document.createElement("button"); pr.type = "button"; pr.className = "discreto"; pr.textContent = p ? "Volver a predecir" : "Predecir";
+      pr.addEventListener("click", () => predecir(a.id));
+      const qu = document.createElement("button"); qu.type = "button"; qu.className = "discreto"; qu.textContent = "Quitar";
+      qu.addEventListener("click", () => { aspirantes = aspirantes.filter((x) => x.id !== a.id); guardarLista(); seleccionar(activo === a.id ? (aspirantes[0] || {}).id : activo); });
+      td.append(ver, pr, qu); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
+
+  function csv() {
+    const cols = ["fecha", "nombre", "programa", "periodo", "icfes", "estrato", "promedio_colegio", "direccion", "ubicacion", "colegio",
+      "tipo_colegio", "solicita_mi_vocacion", "solicita_saber11", "beca_aplicada", "precio_neto_1er_semestre", "probabilidad_matricula",
+      "se_matricularia", "propension"];
+    const esc = (v) => { const s = v === null || v === undefined ? "" : String(v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const filas = aspirantes.map((a) => { const p = a.prediccion || {};
+      return [a.fecha, a.nombre, a.programa, a.periodo, a.icfes, a.estrato, a.promedio_colegio, a.direccion, a.ubicacion, a.colegio,
+        TIPO[a.tipo_colegio] || "", a.mi_vocacion ? "Sí" : "No", a.saber11 ? "Sí" : "No", NOMBRE_BECA[a.beca], Math.round(a.precio_neto),
+        p.probabilidad_matricula === undefined ? "" : p.probabilidad_matricula.toFixed(4), p.se_matricularia === undefined ? "" : (p.se_matricularia ? "Sí" : "No"),
+        p.segmento_propension || ""].map(esc).join(","); });
+    return [cols.join(","), ...filas].join("\n");
+  }
+  async function copiarCsv() {
+    const b = $("copiar-csv");
+    try { await navigator.clipboard.writeText(csv()); b.textContent = "CSV copiado"; }
+    catch { b.textContent = "No se pudo copiar"; }
+    setTimeout(() => { b.textContent = "Copiar CSV"; }, 2000);
+  }
+  function descargarCsv() {
+    const url = URL.createObjectURL(new Blob(["﻿" + csv()], { type: "text/csv;charset=utf-8" }));
+    const enlace = document.createElement("a"); enlace.href = url; enlace.download = "aspirantes_registrados.csv";
+    document.body.appendChild(enlace); enlace.click(); enlace.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function pedirVaciar() {
+    const z = $("zona-vaciar");
+    z.innerHTML = '<span class="confirmar">¿Borrar toda la lista? <button type="button" class="discreto" id="si-vaciar">Sí, borrar</button><button type="button" class="discreto" id="no-vaciar">Cancelar</button></span>';
+    $("si-vaciar").addEventListener("click", () => { aspirantes = []; guardarLista(); seleccionar(null); restaurarVaciar(); });
+    $("no-vaciar").addEventListener("click", restaurarVaciar);
+  }
+  function restaurarVaciar() {
+    $("zona-vaciar").innerHTML = '<button type="button" class="discreto" id="vaciar">Vaciar lista</button>';
+    $("vaciar").addEventListener("click", pedirVaciar);
+  }
+
+  // ---------------------------------------------------------------- inicio
+  ["icfes", "programa", "periodo", "beca-mivocacion", ...[...document.querySelectorAll("[data-rubrica]")].map((s) => s.id)].forEach((id) => {
+    $(id).addEventListener("input", actualizarResumen); $(id).addEventListener("change", actualizarResumen);
+  });
+  $("beca-saber11").addEventListener("change", () => { saber11Tocado = true; actualizarResumen(); });
+  ["nombre", "icfes", "estrato", "promedio", "direccion", "ubicacion"].forEach((id) => {
+    $(id).addEventListener("input", () => { const c = $(id).closest(".campo"); if (c && c.dataset.error !== undefined) validar(); });
+  });
+  $("formulario").addEventListener("submit", registrar);
+  $("formulario").addEventListener("reset", () => { saber11Tocado = false; document.querySelectorAll("[data-error]").forEach((c) => delete c.dataset.error); setTimeout(actualizarResumen, 0); });
+  $("predecir").addEventListener("click", () => predecir());
+  $("copiar-csv").addEventListener("click", copiarCsv);
+  $("descargar-csv").addEventListener("click", descargarCsv);
+  $("vaciar").addEventListener("click", pedirVaciar);
+  aspirantes = leerLista();
+  seleccionar(aspirantes.length ? aspirantes[0].id : null);
+  conectar();
+})();
+</script>
+</body>
+</html>

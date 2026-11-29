@@ -35,13 +35,24 @@ propia rama.
 - **Sustentación técnica semanal:** en la revisión de cada jueves se hace una pregunta de control sobre los
   fundamentos del entregable.
 
-## App web de Admisiones (avance del Sprint 6)
-La carpeta [`sprints/sprint_6_integracion/app_web`](sprints/sprint_6_integracion/app_web) tiene la app para los
-asesores, publicada en Vercel y conectada a Supabase. Con ella registran aspirantes y ven en el navegador la
-probabilidad de matrícula. También crean enlaces de la encuesta y de la entrevista vocacional, y los comparten como
-enlace o como código QR. Una tarea diaria de Vercel hace una consulta mínima a Supabase para que el proyecto no se pause
-por inactividad. El repositorio no guarda ninguna clave. Cómo desplegarla y configurarla, en su
-[README](sprints/sprint_6_integracion/app_web/README.md).
+## Sprint 6: integración (en `main`)
+La carpeta [`sprints/sprint_6_integracion`](sprints/sprint_6_integracion) reúne el cierre del proyecto:
+- [`app_web/`](sprints/sprint_6_integracion/app_web): la app para los asesores, publicada en Vercel y conectada a
+  Supabase. Con ella registran aspirantes y ven en el navegador la probabilidad de matrícula, y crean enlaces de la
+  encuesta y de la entrevista vocacional que comparten como enlace o como código QR. Tres tareas diarias de Vercel
+  hacen consultas mínimas a Supabase para que el proyecto no se pause por inactividad. Cómo desplegarla y
+  configurarla, en su [README](sprints/sprint_6_integracion/app_web/README.md).
+- [`predecir_aspirante.py`](sprints/sprint_6_integracion/predecir_aspirante.py): el script que da la probabilidad de
+  matrícula de un aspirante hipotético (se corre desde el proyecto completo, que tiene `src/` y los modelos).
+- [`informe_ejecutivo.pdf`](sprints/sprint_6_integracion/informe_ejecutivo.pdf): el informe para las directivas.
+- [`sprint6_integracion_colab.ipynb`](sprints/sprint_6_integracion/sprint6_integracion_colab.ipynb) y su versión
+  local: el cuaderno del sprint.
+- [`GUIA.md`](sprints/sprint_6_integracion/GUIA.md), [`README.md`](sprints/sprint_6_integracion/README.md),
+  [`guion_sustentacion.md`](sprints/sprint_6_integracion/guion_sustentacion.md) y
+  [`justificacion_conceptual.md`](sprints/sprint_6_integracion/justificacion_conceptual.md).
+
+El cuaderno de los Sprints 1 a 5 (local y para Colab) está en la rama
+[`Sprint-6`](https://github.com/xyosho/Proyecto-Homologacion-ML/tree/Sprint-6). El repositorio no guarda ninguna clave.
 
 ### Capturas de la app
 Tomadas en el modo demostración, con datos ficticios.
